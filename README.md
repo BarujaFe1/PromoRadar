@@ -1,368 +1,159 @@
-<h1 align="center">
-  <br>
-  📡 PromoRadar Telegram
-  <br>
-</h1>
+<p align="center">
+  <img src="./icon.png" alt="PromoRadar Logo" width="120" />
+</p>
+
+<h1 align="center">PromoRadar</h1>
 
 <p align="center">
-  <strong>Plataforma de inteligência de preços que transforma mensagens caóticas de grupos de promoção do Telegram em dados estruturados e consultáveis.</strong>
+  <strong>Central Operacional de Oportunidades Comerciais e Monitoramento de Sinais</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/python-3.11-blue?logo=python&logoColor=white" alt="Python 3.11" />
-  <img src="https://img.shields.io/badge/Next.js-14-black?logo=next.js" alt="Next.js 14" />
-  <img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/FastAPI-0.110-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker" />
-  <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" />
+  <img src="https://img.shields.io/badge/Status-MVP-orange" alt="Status Badge" />
+  <img src="https://img.shields.io/badge/Interface-Web_App-blue" alt="Interface Badge" />
+  <img src="https://img.shields.io/badge/Theme-Dark_Premium-indigo" alt="Theme Badge" />
+  <img src="https://img.shields.io/badge/Database-SQLite-lightgrey" alt="Database Badge" />
 </p>
 
 ---
 
-## O Problema
+## 📖 O que é o PromoRadar?
 
-Grupos brasileiros de promoção no Telegram recebem **centenas de mensagens por dia** com ofertas de dezenas de lojas. Essas mensagens são:
+O **PromoRadar** é uma plataforma web de inteligência e controle operacional para centralização e monitoramento de oportunidades comerciais. O sistema monitora de maneira contínua fluxos de mensagens de grupos e canais públicos do Telegram (tratando o Telegram estritamente como uma fonte de dados), sanitiza e classifica as mensagens em tempo real e consolida ofertas limpas, alertas e possíveis anomalias de preço em um painel operacional próprio de alta fidelidade e auditoria.
 
-- **Desestruturadas**: cada admin formata diferente (emojis, abreviações, links encurtados)
-- **Efêmeras**: rolam no chat e se perdem em minutos
-- **Impossíveis de comparar**: não há como saber se R$ 5.999 no iPhone é bom ou não sem contexto histórico
-- **Dispersas**: o consumidor participa de 5–15 grupos e perde ofertas relevantes
-
-O resultado? Decisões de compra baseadas em **sorte**, não em **dados**.
-
-## A Solução
-
-O **PromoRadar Telegram** coleta automaticamente mensagens dos grupos que o usuário já participa, extrai ofertas estruturadas via pipeline NLP, indexa o histórico e oferece:
-
-- 🔍 **Busca full-text** por produto com filtros combinados
-- 📉 **Menor preço histórico** com gráfico de tendência temporal
-- 🏪 **Detecção de loja** por URL e texto (40+ lojas brasileiras)
-- 💳 **Parcelamento, PIX e cupom** extraídos automaticamente
-- 🎯 **Wishlist + alertas** — monitore produtos e receba notificação no Telegram
-- 🏆 **Ranking de ofertas** por desconto (dia/semana/mês)
-- 📊 **Analytics por loja** — frequência, desconto médio, categorias
+O objetivo do PromoRadar é **filtrar o ruído** de dezenas de canais de promoções concorrentes e organizá-los em uma operação produtiva, rastreável e auditável pelo operador.
 
 ---
 
-## Arquitetura
+## 🎯 O Problema que Resolve
 
-```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│   Telegram    │────▶│  Collector    │────▶│  PostgreSQL   │
-│   Groups      │     │  (Telethon)  │     │  raw_messages │
-└──────────────┘     └──────────────┘     └──────┬───────┘
-                                                  │
-                                          ┌───────▼───────┐
-                                          │  Parser Job    │
-                                          │  Regex + NLP   │
-                                          └───────┬───────┘
-                                                  │
-                     ┌────────────────────────────┤
-                     │                            │
-              ┌──────▼──────┐            ┌───────▼────────┐
-              │  REST API    │            │  Alert Worker   │
-              │  (FastAPI)   │            │  (Cron)         │
-              └──────┬──────┘            └───────┬────────┘
-                     │                            │
-              ┌──────▼──────┐            ┌───────▼────────┐
-              │  Frontend    │            │  Telegram Bot   │
-              │  (Next.js)   │            │  Notificações   │
-              └─────────────┘            └────────────────┘
-```
-
-**Fluxo de dados:**
-1. **Collector** conecta via Telegram User API (Telethon) e ingere mensagens em tempo real + backfill histórico
-2. Mensagens brutas são salvas no **PostgreSQL** com idempotência (`UNIQUE(group_id, msg_id)`)
-3. **Parser** processa em lotes: regex para preço/loja/cupom, heurísticas para produto, score de confiança
-4. Ofertas estruturadas alimentam a **API REST** (FastAPI) e o **Alert Worker**
-5. **Frontend** (Next.js) consome a API com busca, filtros, gráficos e wishlist
+1. **Excesso de Ruído e Spam**: Canais de promoções enviam centenas de mensagens por dia, misturando ofertas reais com bate-papos, anúncios e links repetidos.
+2. **Duplicidade**: Vários canais postam o mesmo produto e preço ao mesmo tempo, poluindo a visualização e dificultando a triagem operacional.
+3. **Links Quebrados ou Redirecionadores Obscuros**: A dificuldade de identificar e auditar o link real da loja devido ao uso de encurtadores de links acumulados.
+4. **Falta de Histórico e Rastreabilidade**: Falta de uma linha do tempo auditável que registre o momento exato em que uma oferta foi postada em cada fonte e as transições de status decididas pelos operadores.
+5. **Preços Anômalos (Suspeitas de Bug)**: A perda de ofertas com descontos excessivos (bugs) pela falta de um alerta probabilístico imediato e centralizado.
 
 ---
 
-## Stack Técnica
+## 💡 A Solução Operacional
 
-| Camada | Tecnologia | Justificativa |
-|--------|-----------|---------------|
-| Coleta | Python 3.11 + Telethon | User API nativa, async, rate limiting embutido |
-| Banco | PostgreSQL 16 | Full-text search nativo, pg_trgm para fuzzy, JSONB |
-| Parser | Regex + SequenceMatcher | Zero dependência de ML para MVP, LLM fallback para V2 |
-| API | FastAPI | Async, auto-docs OpenAPI, tipagem Pydantic |
-| Frontend | Next.js 14 + TypeScript | SSR, App Router, performance, tipagem estrita |
-| UI | Tailwind CSS + Recharts | Design system consistente, gráficos interativos |
-| Infra | Docker Compose | Ambiente reproduzível, 1 comando para subir tudo |
-| CI | GitHub Actions | Testes + lint + build em cada PR |
+O PromoRadar introduz um pipeline estruturado de ponta a ponta:
+*   **Ingestão Direta**: Coleta de mensagens brutas das últimas 24h paginadas e escaneamento constante via daemon em background.
+*   **Deduplicação de Nível 2**: Consolidação de ofertas repetidas sob uma única oportunidade principal nas últimas 24 horas, indicando a lista completa de fontes que a divulgaram.
+*   **Processamento & Classificação**: Separação de ruídos de sinais de compras, normalização de preços e categorias.
+*   **Painel de Auditoria**: Interface Dark Premium própria e centralizada onde o operador pode alterar status, justificar escolhas e testar a conectividade das fontes.
 
 ---
 
-## Features
+## ⚙️ Funcionalidades Principais
 
-### Collector Service
-- ✅ Conexão via Telegram User API (conta própria do usuário)
-- ✅ Backfill histórico completo de grupos
-- ✅ Ingestão em tempo real via event handler
-- ✅ Idempotência por `(group_id, message_id)`
-- ✅ Rate limiting com token bucket (20 req/s)
-- ✅ Retry com exponential backoff + jitter
-- ✅ Tratamento de FloodWaitError do Telegram
-- ✅ Logs estruturados em JSON
-
-### Parser NLP
-- ✅ Extração de preço (`R$ X.XXX,XX`), preço original, PIX, parcelamento
-- ✅ Detecção de loja por URL (40+ domínios) e por texto
-- ✅ Extração de cupom, frete, desconto percentual
-- ✅ Identificação de produto, marca e modelo (dicionário de 50+ marcas)
-- ✅ Score de confiança ponderado (0.0–1.0)
-- ✅ Deduplicação fuzzy via SequenceMatcher (threshold 0.82)
-- ✅ Normalização de texto para busca (remoção de acentos, stop words)
-- 🔮 LLM fallback para confiança < 0.6 (V2)
-
-### Frontend
-- ✅ Dashboard com stats, gráfico de volume, destaques
-- ✅ Busca com filtros (loja, preço, parcelas, grupo, ordenação)
-- ✅ Página de produto com gráfico de histórico de preços
-- ✅ Ranking de ofertas por desconto
-- ✅ Wishlist com preço-alvo
-- ✅ Histórico de alertas
-- ✅ Gestão de grupos monitorados
-- ✅ Loading, empty states e error states em todas as telas
-- ✅ Componentes reutilizáveis com design system
+*   **Painel Operacional (Dashboard)**: KPIs resumidos das últimas 24h, alerta visual para possíveis anomalias recentes sob análise e feed rápido de oportunidades únicas.
+*   **Feed de Oportunidades**: Painel principal contendo ofertas estruturadas. Suporta filtragem por palavras-chave, varejistas, categorias e níveis de confiança, além do toggle **"Mostrar Duplicadas"** e sidebar de auditoria com a lista de **"Fontes Relacionadas"**.
+*   **Análise de Preços Anômalos**: Seção dedicada para preços que apresentam quedas bruscas ou termos de urgência (linguagem neutra/probabilística) para confirmação ou descarte manual.
+*   **Busca Avançada de Sinais**: Filtros complexos sobre mensagens brutas e oportunidades, permitindo buscar termos em links, status de processamento e data.
+*   **Verificador de Cupons**: Calculadora de vantagens que avalia a lista de cupons de desconto ativos locais para indicar a melhor economia para o carrinho de compras do operador.
+*   **Gerenciador de Alertas**: Criação de regras de monitoramento com controle de disparos não lidos e lidos.
+*   **Histórico Geral de Auditoria**: Timeline global registrando cada ação tomada pelos operadores no sistema.
+*   **Monitor de Saúde da Ingestão**: Painel de integridade técnica que exibe o tamanho das tabelas do SQLite, volume das últimas 24h e console de logs do worker em tempo real.
+*   **Configurações Operacionais**: Controle do limiar de anomalias, tags de gatilho, intervalo de polling do daemon, tamanho da página de mensagens e janela de backfill.
 
 ---
 
-## Capturas Sugeridas
+## 🖥️ Interface (Screenshots)
 
-> As seguintes capturas devem ser adicionadas ao README após implementação completa:
+Confira a interface do PromoRadar rodando com a estética Dark Premium (os arquivos devem ser configurados em [docs/screenshots.md](docs/screenshots.md)):
 
-| # | Tela | Descrição |
-|---|------|-----------|
-| 1 | Dashboard | Cards de estatísticas + gráfico de barras de volume |
-| 2 | Busca | Input de busca + FilterBar expandido + resultados |
-| 3 | Produto | Gráfico de histórico de preços com menor preço marcado |
-| 4 | Ranking | Top 5 ofertas com badges de posição e desconto |
-| 5 | Wishlist | Lista com preço-alvo e status de alerta |
-| 6 | Terminal | Logs estruturados JSON do collector rodando |
+### Painel Operacional
+![Painel Operacional](docs/images/dashboard.png)
 
----
+### Feed de Oportunidades
+![Feed de Oportunidades](docs/images/oportunidades.png)
 
-## Desafios Técnicos
+### Análise de Preços Anômalos
+![Análise de Preços Anômalos](docs/images/precos-anomalos.png)
 
-### 1. Extração de entidades de texto não-estruturado
-Mensagens de promoção não seguem padrão. A mesma informação aparece como:
-- `R$ 5.999,00`, `R$5999`, `5999 reais`, `por 5.999`
-- `12x R$ 499,92`, `12x de 499,92`, `12x s/ juros`
-- Emojis misturados com dados (`🔥 PREÇÃO 🔥 iPhone 15 Pro Max`)
+### Busca Avançada
+![Busca Avançada](docs/images/busca-avancada.png)
 
-**Solução**: pipeline de 4 estágios (normalização → regex → heurísticas → score) com possibilidade de LLM fallback.
+### Verificador de Cupons
+![Verificador de Cupons](docs/images/verificador-cupons.png)
 
-### 2. Deduplicação de produtos
-"iPhone 15 Pro Max 256GB Titânio" e "Apple iPhone 15 PM 256 GB" são o mesmo produto.
+### Alertas Internos
+![Alertas Internos](docs/images/alertas.png)
 
-**Solução**: normalização agressiva + SequenceMatcher com threshold 0.82 + fingerprint por tokens ordenados.
+### Histórico Operacional
+![Histórico Operacional](docs/images/historico.png)
 
-### 3. Rate limiting da API do Telegram
-O Telegram bane contas que fazem requests demais.
+### Fontes Monitoradas
+![Fontes Monitoradas](docs/images/fontes-monitoradas.png)
 
-**Solução**: token bucket limiter (20 req/s), tratamento explícito de FloodWaitError, delays aleatórios entre batches de backfill.
+### Saúde da Ingestão
+![Saúde da Ingestão](docs/images/saude-ingestao.png)
 
-### 4. Idempotência em ambiente distribuído
-O collector pode reiniciar a qualquer momento sem perder ou duplicar dados.
-
-**Solução**: `UNIQUE(group_id, telegram_msg_id)` + `ON CONFLICT DO NOTHING` + cursor de coleta persistido.
+### Configurações
+![Configurações](docs/images/configuracoes.png)
 
 ---
 
-## Roadmap
+## 🛠️ Tecnologias Utilizadas
 
-### MVP ✅
-- [x] Collector (backfill + realtime)
-- [x] Schema PostgreSQL completo
-- [x] Parser regex (preço, loja, produto, cupom)
-- [x] Frontend (dashboard, busca, produto, ranking, wishlist, alertas, grupos)
-- [x] Docker Compose
-- [x] CI com GitHub Actions
-- [x] Testes unitários
-
-### V1 🚧
-- [ ] API REST com FastAPI
-- [ ] NER com spaCy treinado em promoções BR
-- [ ] Deduplicação ativa no banco (merge de produtos)
-- [ ] Alertas via Telegram Bot
-- [ ] Export CSV
-- [ ] Testes E2E
-
-### V2 🔮
-- [ ] LLM fallback (Claude API) para extração de baixa confiança
-- [ ] Categorização automática de produtos
-- [ ] Score de "boa oferta" (percentil vs histórico)
-- [ ] API pública documentada
-- [ ] Deploy em VPS com CI/CD automático
-- [ ] Dashboard admin com métricas de ingestão
+*   **Core / Engine**: Javascript (Node.js v18+)
+*   **Frontend / UI**: [Next.js (Pages Router)](https://nextjs.org/) + React
+*   **Persistência (Banco de Dados)**: [SQLite](https://www.sqlite.org/) (via driver nativo `sqlite3` compilado para Node.js)
+*   **Estilização (Design System)**: Vanilla CSS (Custom Properties / Variáveis HSL Premium em modo escuro nativo)
+*   **Cliente Telegram**: GramJS (MTProto Protocol) / Fallback de simulação avançada local
 
 ---
 
-## Aprendizados
+## ⚡ Como Rodar o Projeto Localmente
 
-| Área | O que aprendi |
-|------|-------------|
-| **Data Engineering** | Pipelines de ingestão com idempotência, backpressure e cursor-based pagination |
-| **NLP aplicado** | Extração de entidades em domínio específico (promoções BR) sem ML supervisionado |
-| **Backend** | Arquitetura em camadas, repository pattern, structured logging, retry patterns |
-| **Frontend** | Design system com Tailwind, composição de componentes, estados de UI (loading/empty/error) |
-| **DevOps** | Docker multi-stage, Compose com healthchecks, CI com GitHub Actions |
-| **Product** | System design completo — do user story ao modelo de dados, passando por API design |
-
----
-
-## Como rodar localmente
-
-### Pré-requisitos
-- Docker e Docker Compose
-- Python 3.11+ (para rodar testes localmente)
-- Node.js 20+ (para desenvolvimento do frontend)
-- Conta no Telegram com API credentials ([my.telegram.org](https://my.telegram.org/apps))
-
-### Setup
-
+### 1. Clonar e Instalar Dependências
 ```bash
-# 1. Clone o repo
-git clone https://github.com/seu-usuario/promoradar-telegram.git
-cd promoradar-telegram
-
-# 2. Configure variáveis de ambiente
-cp .env.example .env
-# Edite .env com suas credenciais do Telegram
-
-# 3. Suba tudo com Docker Compose
-docker compose up -d postgres redis
-
-# 4. Execute as migrations
-docker compose exec postgres psql -U promoradar -d promoradar \
-  -f /docker-entrypoint-initdb.d/001_initial_schema.sql
-
-# 5. Rode o collector (primeira vez pedirá código do Telegram)
-docker compose run --rm collector
-
-# 6. Rode o parser
-docker compose up -d parser
-
-# 7. Rode o frontend
-cd services/frontend
 npm install
-npm run dev  # http://localhost:3000
 ```
 
-### Rodando testes
-
+### 2. Configurar Variáveis de Ambiente
+Crie um arquivo `.env` na raiz do seu projeto com base no arquivo [.env.example](.env.example):
 ```bash
-# Collector
-cd services/collector && pytest tests/ -v
+cp .env.example .env
+```
+*(Caso queira rodar o simulador avançado local sem precisar logar na API real do Telegram, você pode deixar as credenciais do `.env` com os valores padrão).*
 
-# Parser
-cd services/parser && pytest tests/ -v
+### 3. Rodar em Modo de Desenvolvimento
+```bash
+npm run dev
+```
+Acesse a aplicação em [http://localhost:3000](http://localhost:3000).
 
-# Frontend
-cd services/frontend && npm run lint
+### 4. Rodar Testes de Integração
+Para validar os parsers de preços/links, banco SQLite local e a lógica de deduplicação das últimas 24h:
+```bash
+npm run test
 ```
 
 ---
 
-## Estrutura do Projeto
+## 🔗 Documentação Adicional
 
-```
-promoradar-telegram/
-├── README.md                          # ← Você está aqui
-├── LICENSE
-├── docker-compose.yml                 # Orquestração de todos os serviços
-├── .env.example                       # Template de variáveis de ambiente
-├── .gitignore
-│
-├── docs/
-│   └── SYSTEM_DESIGN.md               # Spec completa (13 seções)
-│
-├── services/
-│   ├── collector/                      # 🔌 Ingestão de dados do Telegram
-│   │   ├── Dockerfile
-│   │   ├── requirements.txt
-│   │   ├── README.md
-│   │   ├── src/
-│   │   │   ├── main.py                # Orquestrador
-│   │   │   ├── core/config.py         # Env vars
-│   │   │   ├── core/logging.py        # Logs JSON
-│   │   │   ├── models/message.py      # Dataclasses
-│   │   │   ├── db/connection.py       # Pool asyncpg
-│   │   │   ├── db/repository.py       # CRUD idempotente
-│   │   │   ├── db/migrations/         # DDL SQL
-│   │   │   ├── services/telegram_client.py
-│   │   │   ├── services/backfill.py
-│   │   │   ├── services/realtime.py
-│   │   │   └── utils/retry.py, rate_limiter.py
-│   │   └── tests/
-│   │
-│   ├── parser/                         # 🧠 NLP — extração de ofertas
-│   │   ├── Dockerfile
-│   │   ├── README.md
-│   │   ├── src/
-│   │   │   ├── main.py                # Batch processor
-│   │   │   ├── extractors/
-│   │   │   │   ├── pipeline.py        # Orquestrador de 4 estágios
-│   │   │   │   ├── price_extractor.py
-│   │   │   │   ├── product_extractor.py
-│   │   │   │   ├── store_extractor.py
-│   │   │   │   └── coupon_extractor.py
-│   │   │   ├── normalizers/text_normalizer.py
-│   │   │   ├── dedup/matcher.py       # Fuzzy matching
-│   │   │   └── models/offer.py
-│   │   └── tests/                      # 50+ testes com msgs simuladas
-│   │
-│   └── frontend/                       # 🖥️ Interface web
-│       ├── Dockerfile
-│       ├── package.json
-│       ├── README.md
-│       └── src/
-│           ├── app/                    # Next.js App Router (7 páginas)
-│           ├── components/             # UI, cards, charts, filters, layout
-│           ├── hooks/                  # useAsync, useDebounce
-│           ├── lib/                    # API client, formatters
-│           ├── types/                  # TypeScript interfaces
-│           └── styles/
-│
-├── infra/                              # Configs de deploy
-├── scripts/                            # Seed, export, utils
-└── .github/workflows/ci.yml           # CI: test + lint + build
-```
+Para se aprofundar nos detalhes do sistema:
+*   [Arquitetura do Sistema & Banco](docs/architecture.md)
+*   [Pipeline de Ingestão do Telegram](docs/telegram-ingestion.md)
+*   [Qualidade de Dados & Deduplicação](docs/data-quality.md)
+*   [Endpoints da API REST JSON](docs/api.md)
+*   [Roadmap de Próximas Versões](docs/roadmap.md)
 
 ---
 
-## Por que esse projeto demonstra capacidade técnica
+## 👤 Autor
 
-Este projeto foi projetado para demonstrar competências que empresas de tecnologia buscam em engenheiros de dados, backend e full-stack:
-
-| Competência | Como é demonstrada |
-|-------------|-------------------|
-| **System Design** | Documento de design com 13 seções: desde user stories até modelo de dados, API, filas e riscos |
-| **Data Engineering** | Pipeline de ingestão com idempotência, backfill histórico, cursor-based pagination, batch processing |
-| **NLP / Information Extraction** | Extração de entidades em texto não-estruturado com regex + heurísticas + score de confiança |
-| **Backend Architecture** | Camadas limpas (core → models → db → services → utils), repository pattern, dependency injection |
-| **Database Design** | Schema relacional normalizado, full-text search, índices trigram, JSONB |
-| **API Design** | REST com filtros combinados, paginação, sorting, versionamento |
-| **Frontend Engineering** | Next.js com TypeScript strict, design system, componentes reutilizáveis, estados de UI |
-| **DevOps** | Docker multi-stage, Compose com healthchecks, CI/CD, logs estruturados |
-| **Observabilidade** | Logs JSON com campos semânticos (operation, duration_ms, count) |
-| **Resiliência** | Retry com backoff exponencial + jitter, rate limiting, graceful shutdown |
-| **Qualidade** | Testes unitários, testes com dados simulados reais, type hints |
-| **Documentação** | READMEs em cada serviço, SYSTEM_DESIGN.md, .env.example documentado |
-| **Git profissional** | Commits semânticos, CI, branch strategy, .gitignore robusto |
+Desenvolvido por **[SEU NOME AQUI]**
+*   LinkedIn: **[SEU LINKEDIN AQUI]**
+*   GitHub: **[SEU GITHUB AQUI]**
+*   E-mail: **[SEU E-MAIL AQUI]**
+*   Portfólio: **[SEU PORTFÓLIO AQUI]**
 
 ---
 
-## Licença
+## 📄 Licença
 
-MIT — veja [LICENSE](LICENSE) para detalhes.
-
----
-
-<p align="center">
-  Desenvolvido como projeto de portfólio por um estudante de Estatística e Ciência de Dados da USP.<br>
-  <strong>Feedback e contribuições são bem-vindos.</strong>
-</p>
+Licença a definir.

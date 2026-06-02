@@ -1,50 +1,39 @@
-# Python
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-venv/
-
-# Node / Next
+# Dependency directories
 node_modules/
+
+# Next.js build output
 .next/
 out/
-npm-debug.log*
 
-# Env / secrets
+# Environment files
 .env
-.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 !.env.example
 
-# Telegram / local runtime
+# SQLite Database
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Telegram Sessions
 sessions/
 *.session
 *.session-journal
 
-# Logs / OS
+# Logs & OS Metadata
 *.log
 .DS_Store
 Thumbs.db
 
-# IDE
+# IDE configuration
 .vscode/
 .idea/
 
-# Build / misc
-dist/
-build/
-coverage/
-
-# Arquivos locais de an√°lise
-a.py
-asdfg.txt
-parte1.txt
-parte2.txt
-parte3.txt
-parte4.txt
-parte5.txt
-project-scan-lite.md
-# Arquivos locais de an·lise
+# Local analysis files
 a.py
 asdfg.txt
 parte1.txt
