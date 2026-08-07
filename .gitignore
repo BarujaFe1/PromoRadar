@@ -42,3 +42,7 @@ parte3.txt
 parte4.txt
 parte5.txt
 project-scan-lite.md
+
+# Additional ignores
+target/
+.venv/
