@@ -46,3 +46,7 @@ project-scan-lite.md
 # Additional ignores
 target/
 .venv/
+
+# paginas salvas de navegador / artefatos de captura
+Simulador*.html
+*_files/
